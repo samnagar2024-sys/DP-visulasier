@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DP Visualizer – Dynamic Programming Interactive Tool</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --bg2: #12121a;
+      --bg3: #1a1a26;
+      --surface: #1e1e2e;
+      --surface2: #252538;
+      --border: rgba(139, 92, 246, 0.15);
+      --border2: rgba(139, 92, 246, 0.3);
+      --purple: #8b5cf6;
+      --purple-light: #a78bfa;
+      --purple-dim: rgba(139, 92, 246, 0.08);
+      --teal: #2dd4bf;
+      --teal-dim: rgba(45, 212, 191, 0.08);
+      --amber: #fbbf24;
+      --amber-dim: rgba(251, 191, 36, 0.08);
+      --coral: #f87171;
+      --text: #f0eeff;
+      --text2: #a09abf;
+      --text3: #6b648a;
+      --cell-size: 52px;
+      --mono: 'Space Mono', monospace;
+      --sans: 'DM Sans', sans-serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* NAV */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(10, 10, 15, 0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+    }
+
+    .nav-logo {
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--purple-light);
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-logo span {
+      color: var(--teal);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 4px;
+    }
+
+    .nav-tab {
+      padding: 6px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text2);
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      transition: all .2s;
+      font-family: var(--sans);
+    }
+
+    .nav-tab:hover {
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    .nav-tab.active {
+      color: var(--purple-light);
+      background: var(--purple-dim);
+      border: 1px solid var(--border2);
+    }
+
+    /* HERO */
+    .hero {
+      text-align: center;
+      padding: 5rem 2rem 3rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(139, 92, 246, 0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      background: var(--purple-dim);
+      border: 1px solid var(--border2);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--purple-light);
+      margin-bottom: 1.5rem;
+      font-family: var(--mono);
+    }
+
+    .hero h1 {
+      font-size: clamp(2.2rem, 5vw, 3.5rem);
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: -1.5px;
+      margin-bottom: 1rem;
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      color: var(--purple-light);
+    }
+
+    .hero p {
+      font-size: 1.05rem;
+      color: var(--text2);
+      max-width: 560px;
+      margin: 0 auto 2.5rem;
+      line-height: 1.7;
+    }
+
+    /* MAIN LAYOUT */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    /* PROBLEM TABS */
+    .problem-switcher {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-bottom: 2.5rem;
+      flex-wrap: wrap;
+    }
+
+    .prob-btn {
+      padding: 10px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text2);
+      transition: all .2s;
+      font-family: var(--sans);
+    }
+
+    .prob-btn:hover {
+      border-color: var(--border2);
+      color: var(--text);
+    }
+
+    .prob-btn.active {
+      background: var(--purple-dim);
+      border-color: var(--purple);
+      color: var(--purple-light);
+    }
+
+    /* PANELS */
+    .panels {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .panels {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text3);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .panel-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--purple);
+    }
+
+    .panel-body {
+      padding: 20px;
+    }
+
+    /* INPUTS */
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text3);
+      margin-bottom: 6px;
+      font-family: var(--mono);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea {
+      width: 100%;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 14px;
+      outline: none;
+      transition: border-color .2s;
+      margin-bottom: 16px;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--purple);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    /* SPEED CONTROL */
+    .speed-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .speed-row label {
+      margin: 0;
+      white-space: nowrap;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--purple);
+      height: 4px;
+      cursor: pointer;
+    }
+
+    .speed-val {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--purple-light);
+      min-width: 40px;
+      text-align: right;
+    }
+
+    /* BUTTONS */
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      flex: 1;
+      min-width: 80px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg2);
+      color: var(--text2);
+      transition: all .15s;
+      font-family: var(--sans);
+    }
+
+    .btn:hover {
+      border-color: var(--border2);
+      color: var(--text);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn.primary {
+      background: var(--purple);
+      border-color: var(--purple);
+      color: #fff;
+    }
+
+    .btn.primary:hover {
+      background: var(--purple-light);
+      border-color: var(--purple-light);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* INFO BOX */
+    .info-box {
+      background: var(--purple-dim);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-top: 16px;
+      font-size: 13px;
+      color: var(--text2);
+      line-height: 1.6;
+    }
+
+    .info-box strong {
+      color: var(--purple-light);
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    /* DP TABLE */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    .dp-table-container {
+      min-height: 200px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    table.dp {
+      border-collapse: collapse;
+      margin: 0 auto;
+    }
+
+    table.dp th,
+    table.dp td {
+      width: var(--cell-size);
+      height: var(--cell-size);
+      text-align: center;
+      vertical-align: middle;
+      font-family: var(--mono);
+      font-size: 14px;
+      border: 1px solid var(--border);
+      position: relative;
+      transition: background .15s;
+    }
+
+    table.dp th {
+      background: var(--bg3);
+      color: var(--text3);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    table.dp td {
+      background: var(--bg2);
+      color: var(--text2);
+    }
+
+    table.dp td.filled {
+      color: var(--text);
+    }
+
+    table.dp td.active {
+      background: rgba(139, 92, 246, 0.25) !important;
+      border-color: var(--purple) !important;
+      color: var(--purple-light) !important;
+      z-index: 2;
+      box-shadow: inset 0 0 0 1.5px var(--purple);
+    }
+
+    table.dp td.path {
+      background: rgba(45, 212, 191, 0.15) !important;
+      color: var(--teal) !important;
+      border-color: var(--teal) !important;
+    }
+
+    table.dp td.match {
+      background: rgba(251, 191, 36, 0.12) !important;
+      color: var(--amber) !important;
+    }
+
+    /* RESULT */
+    .result-area {
+      margin-top: 16px;
+      background: var(--bg3);
+      border-radius: 10px;
+      padding: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .result-label {
+      font-size: 11px;
+      font-family: var(--mono);
+      color: var(--text3);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .result-value {
+      font-family: var(--mono);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--teal);
+    }
+
+    .result-sequence {
+      font-family: var(--mono);
+      font-size: 16px;
+      color: var(--purple-light);
+      margin-top: 6px;
+      letter-spacing: 2px;
+    }
+
+    /* STEP LOG */
+    .step-log {
+      margin-top: 16px;
+      background: var(--bg3);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      max-height: 160px;
+      overflow-y: auto;
+    }
+
+    .step-log-inner {
+      padding: 12px 14px;
+    }
+
+    .step-entry {
+      font-size: 12px;
+      font-family: var(--mono);
+      color: var(--text3);
+      padding: 3px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+      line-height: 1.5;
+    }
+
+    .step-entry:last-child {
+      border-bottom: none;
+    }
+
+    .step-entry .hl {
+      color: var(--purple-light);
+    }
+
+    .step-entry .hlg {
+      color: var(--teal);
+    }
+
+    /* ABOUT SECTION */
+    .about-section {
+      padding: 4rem 0 3rem;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-family: var(--mono);
+      color: var(--text3);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      transition: border-color .2s;
+    }
+
+    .card:hover {
+      border-color: var(--border2);
+    }
+
+    .card-icon {
+      font-size: 22px;
+      margin-bottom: 12px;
+    }
+
+    .card h3 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      font-size: 13px;
+      color: var(--text2);
+      line-height: 1.65;
+    }
+
+    /* RECURRENCE BOX */
+    .recurrence {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--text2);
+      margin-bottom: 1.5rem;
+      line-height: 1.9;
+    }
+
+    .recurrence .kw {
+      color: var(--purple-light);
+    }
+
+    .recurrence .val {
+      color: var(--teal);
+    }
+
+    .recurrence .cmt {
+      color: var(--text3);
+    }
+
+    /* EMPTY STATE */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      min-height: 200px;
+      color: var(--text3);
+      font-size: 13px;
+      font-family: var(--mono);
+    }
+
+    .empty-icon {
+      font-size: 32px;
+      opacity: 0.4;
+    }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text3);
+      font-family: var(--mono);
+    }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border2);
+      border-radius: 3px;
+    }
+
+    /* ANIMATE */
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    .fade-in {
+      animation: fadeIn .3s ease forwards;
+    }
+
+    /* STATUS BAR */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: var(--bg3);
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      font-family: var(--mono);
+      color: var(--text3);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text3);
+      transition: background .2s;
+    }
+
+    .status-dot.running {
+      background: var(--teal);
+      animation: pulse 1s infinite;
+    }
+
+    .status-dot.done {
+      background: var(--amber);
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.4;
+      }
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav>
+    <div class="nav-logo">DP<span>/</span>VIZ</div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="showPage('visualizer', this)">Visualizer</button>
+      <button class="nav-tab" onclick="showPage('about', this)">About</button>
+      <button class="nav-tab" onclick="showPage('theory', this)">Theory</button>
+    </div>
+  </nav>
+
+  <!-- VISUALIZER PAGE -->
+  <div id="page-visualizer" class="page active">
+    <div class="hero">
+      <div class="hero-badge">⬡ Interactive Learning Tool</div>
+      <h1>Dynamic Programming<br><em>Visualizer</em></h1>
+      <p>Watch classic DP algorithms unfold step by step. Input your own data and see how tables are built in real time.
+      </p>
+    </div>
+
+    <div class="container">
+      <div class="problem-switcher">
+        <button class="prob-btn active" id="btn-lcs" onclick="switchProblem('lcs')">Longest Common Subsequence</button>
+        <button class="prob-btn" id="btn-knapsack" onclick="switchProblem('knapsack')">0/1 Knapsack Problem</button>
+      </div>
+
+      <div class="panels">
+        <!-- LEFT: CONTROLS -->
+        <div>
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-dot"></div> Inputs
+            </div>
+            <div class="panel-body">
+
+              <!-- LCS INPUTS -->
+              <div id="lcs-inputs">
+                <label>String 1</label>
+                <input type="text" id="lcs-s1" value="ABCBDAB" placeholder="e.g. ABCBDAB" maxlength="12">
+                <label>String 2</label>
+                <input type="text" id="lcs-s2" value="BDCAB" placeholder="e.g. BDCAB" maxlength="12">
+              </div>
+
+              <!-- KNAPSACK INPUTS -->
+              <div id="ks-inputs" style="display:none;">
+                <label>Capacity (W)</label>
+                <input type="number" id="ks-cap" value="10" min="1" max="20">
+                <label>Item Weights (comma-separated)</label>
+                <input type="text" id="ks-weights" value="2,3,4,5" placeholder="e.g. 2,3,4,5">
+                <label>Item Values (comma-separated)</label>
+                <input type="text" id="ks-values" value="3,4,5,6" placeholder="e.g. 3,4,5,6">
+              </div>
+
+              <div class="speed-row">
+                <label>Speed</label>
+                <input type="range" id="speed" min="50" max="800" value="400" step="50" oninput="updateSpeedLabel()">
+                <span class="speed-val" id="speed-label">400ms</span>
+              </div>
+
+              <div class="btn-row">
+                <button class="btn primary" id="btn-run" onclick="runVisualization()">▶ Run</button>
+                <button class="btn" id="btn-step" onclick="stepOnce()" disabled>Step</button>
+                <button class="btn" id="btn-pause" onclick="togglePause()" disabled>Pause</button>
+                <button class="btn" id="btn-reset" onclick="resetAll()">Reset</button>
+              </div>
+
+              <div class="info-box" id="step-info">
+                <strong>// READY</strong><br>
+                Enter inputs and press Run to start the visualization.
+              </div>
+            </div>
+            <div class="status-bar">
+              <div class="status-dot" id="status-dot"></div>
+              <span id="status-text">Idle</span>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:1rem;">
+            <div class="panel-header">
+              <div class="panel-dot"></div> Result
+            </div>
+            <div class="result-area" id="result-area">
+              <div class="result-label">Output</div>
+              <div class="result-value" id="result-value">—</div>
+              <div class="result-sequence" id="result-sequence"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: TABLE + LOG -->
+        <div>
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-dot"></div> DP Table
+            </div>
+            <div class="panel-body">
+              <div class="recurrence" id="recurrence-display">
+                <span class="cmt">// Select a problem and press Run</span>
+              </div>
+              <div class="table-wrap">
+                <div class="dp-table-container" id="table-container">
+                  <div class="empty-state">
+                    <div class="empty-icon">⊞</div>
+                    <span>DP table will appear here</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:1rem;">
+            <div class="panel-header">
+              <div class="panel-dot"></div> Execution Log
+            </div>
+            <div class="step-log" id="step-log">
+              <div class="step-log-inner" id="log-inner">
+                <div class="step-entry">Waiting for execution...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <br><br>
+  </div>
+
+  <!-- ABOUT PAGE -->
+  <div id="page-about" class="page">
+    <div class="hero">
+      <div class="hero-badge">⬡ DAA Project</div>
+      <h1>About This<br><em>Project</em></h1>
+      <p>An interactive educational tool designed to make Dynamic Programming intuitive and accessible for everyone.</p>
+    </div>
+    <div class="container">
+      <div class="cards-grid" style="margin-bottom:2rem;">
+        <div class="card">
+          <div class="card-icon">🎯</div>
+          <h3>Problem Statement</h3>
+          <p>Dynamic Programming is often considered one of the hardest topics in CS — abstract, unintuitive, and
+            difficult to visualize. Traditional teaching relies on static tables that fail to show the step-by-step
+            nature of DP solutions.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">💡</div>
+          <h3>Our Approach</h3>
+          <p>We transform static DP explanations into animated, interactive experiences. Users control the execution
+            speed, step through individual cells, and observe how recurrence relations propagate through the table in
+            real time.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🔍</div>
+          <h3>LCS Problem</h3>
+          <p>Finds the longest subsequence common to two input strings. Applications include diff tools, plagiarism
+            detection, and DNA sequence analysis. Time complexity: O(m × n).</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🎒</div>
+          <h3>0/1 Knapsack</h3>
+          <p>Selects items with given weights and values to maximize total value without exceeding a capacity. A classic
+            optimization problem with applications in resource allocation and financial modeling. Time complexity: O(n ×
+            W).</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🏗️</div>
+          <h3>System Architecture</h3>
+          <p>Three-layer architecture: Presentation (UI controls, table display), Application (algorithm engine, control
+            logic, visualization controller), and Data (input validation, DP state management).</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">📚</div>
+          <h3>Educational Impact</h3>
+          <p>Research in CS education shows visualization significantly reduces cognitive load. By seeing intermediate
+            states, learners identify patterns, understand recurrence dependencies, and build lasting conceptual
+            understanding.</p>
+        </div>
+      </div>
+      <br>
+    </div>
+  </div>
+
+  <!-- THEORY PAGE -->
+  <div id="page-theory" class="page">
+    <div class="hero">
+      <div class="hero-badge">⬡ Theory & Recurrences</div>
+      <h1>The <em>Mathematics</em><br>Behind DP</h1>
+      <p>Understand the recurrence relations that power each algorithm in this visualizer.</p>
+    </div>
+    <div class="container">
+      <p class="section-title">Longest Common Subsequence</p>
+      <div class="recurrence" style="margin-bottom:2rem;">
+        <span class="cmt">// Base case</span><br>
+        dp[i][0] = dp[0][j] = <span class="val">0</span><br><br>
+        <span class="cmt">// If characters match</span><br>
+        <span class="kw">if</span> s1[i-1] == s2[j-1]:<br>
+        &nbsp;&nbsp;dp[i][j] = dp[i-<span class="val">1</span>][j-<span class="val">1</span>] + <span
+          class="val">1</span><br><br>
+        <span class="cmt">// If characters don't match</span><br>
+        <span class="kw">else</span>:<br>
+        &nbsp;&nbsp;dp[i][j] = <span class="kw">max</span>(dp[i-<span class="val">1</span>][j], dp[i][j-<span
+          class="val">1</span>])
+      </div>
+
+      <p class="section-title">0/1 Knapsack Problem</p>
+      <div class="recurrence" style="margin-bottom:2rem;">
+        <span class="cmt">// Base case</span><br>
+        dp[0][w] = dp[i][0] = <span class="val">0</span><br><br>
+        <span class="cmt">// Item cannot be included (weight exceeds capacity)</span><br>
+        <span class="kw">if</span> weight[i-1] > w:<br>
+        &nbsp;&nbsp;dp[i][w] = dp[i-<span class="val">1</span>][w]<br><br>
+        <span class="cmt">// Take max of including or excluding the item</span><br>
+        <span class="kw">else</span>:<br>
+        &nbsp;&nbsp;dp[i][w] = <span class="kw">max</span>(dp[i-<span class="val">1</span>][w],<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;value[i-<span class="val">1</span>] + dp[i-<span class="val">1</span>][w -
+        weight[i-<span class="val">1</span>]])
+      </div>
+
+      <p class="section-title">Complexity Analysis</p>
+      <div class="cards-grid">
+        <div class="card">
+          <h3>LCS Time Complexity</h3>
+          <p style="font-family:var(--mono); color:var(--purple-light); font-size:18px; margin:8px 0;">O(m × n)</p>
+          <p>Where m and n are the lengths of the two input strings. Each cell is computed exactly once.</p>
+        </div>
+        <div class="card">
+          <h3>LCS Space Complexity</h3>
+          <p style="font-family:var(--mono); color:var(--teal); font-size:18px; margin:8px 0;">O(m × n)</p>
+          <p>The DP table stores m×n intermediate values. Can be optimized to O(min(m,n)) with row compression.</p>
+        </div>
+        <div class="card">
+          <h3>Knapsack Time Complexity</h3>
+          <p style="font-family:var(--mono); color:var(--purple-light); font-size:18px; margin:8px 0;">O(n × W)</p>
+          <p>Where n = number of items and W = capacity. Each item–capacity pair is evaluated once.</p>
+        </div>
+        <div class="card">
+          <h3>Knapsack Space Complexity</h3>
+          <p style="font-family:var(--mono); color:var(--teal); font-size:18px; margin:8px 0;">O(n × W)</p>
+          <p>Stores the full table. Can be reduced to O(W) by keeping only the previous row.</p>
+        </div>
+      </div>
+      <br>
+    </div>
+  </div>
+
+  <footer>
+    DP Visualizer &nbsp;·&nbsp; Design & Algorithm Analysis Project &nbsp;·&nbsp; Built with HTML / CSS / JS
+  </footer>
+
+  <script>
+    // Connect to backend: use localhost if opened as file, else relative path
+    const API = window.location.protocol === 'file:' ? 'http://localhost:5000' : '';
+
+    let currentProblem = 'lcs';
+    let animSteps = [];
+    let stepIndex = 0;
+    let animTimer = null;
+    let isPaused = false;
+    let isRunning = false;
+    let dpTable = [];
+
+    function showPage(name, btn) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('page-' + name).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function switchProblem(p) {
+      currentProblem = p;
+      document.getElementById('lcs-inputs').style.display = p === 'lcs' ? 'block' : 'none';
+      document.getElementById('ks-inputs').style.display = p === 'knapsack' ? 'block' : 'none';
+      document.getElementById('btn-lcs').classList.toggle('active', p === 'lcs');
+      document.getElementById('btn-knapsack').classList.toggle('active', p === 'knapsack');
+      resetAll();
+    }
+
+    function updateSpeedLabel() {
+      const v = document.getElementById('speed').value;
+      document.getElementById('speed-label').textContent = v + 'ms';
+    }
+
+    function getDelay() {
+      return parseInt(document.getElementById('speed').value);
+    }
+
+    function setStatus(state, text) {
+      const dot = document.getElementById('status-dot');
+      dot.className = 'status-dot' + (state ? ' ' + state : '');
+      document.getElementById('status-text').textContent = text;
+    }
+
+    function setInfo(html) {
+      document.getElementById('step-info').innerHTML = html;
+    }
+
+    function addLog(html) {
+      const inner = document.getElementById('log-inner');
+      const el = document.createElement('div');
+      el.className = 'step-entry fade-in';
+      el.innerHTML = html;
+      inner.appendChild(el);
+      const log = document.getElementById('step-log');
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function clearLog() {
+      document.getElementById('log-inner').innerHTML = '';
+    }
+
+    function resetAll() {
+      clearInterval(animTimer);
+      isRunning = false; isPaused = false;
+      stepIndex = 0; animSteps = []; dpTable = [];
+      document.getElementById('table-container').innerHTML = '<div class="empty-state"><div class="empty-icon">⊞</div><span>DP table will appear here</span></div>';
+      document.getElementById('result-value').textContent = '—';
+      document.getElementById('result-sequence').textContent = '';
+      document.getElementById('recurrence-display').innerHTML = '<span class="cmt">// Select a problem and press Run</span>';
+      clearLog();
+      addLog('Waiting for execution...');
+      setStatus('', 'Idle');
+      setInfo('<strong>// READY</strong><br>Enter inputs and press Run to start the visualization.');
+      document.getElementById('btn-run').disabled = false;
+      document.getElementById('btn-step').disabled = true;
+      document.getElementById('btn-pause').disabled = true;
+    }
+
+    async function runVisualization() {
+      resetAll();
+      if (currentProblem === 'lcs') await runLCS();
+      else await runKnapsack();
+    }
+
+    // ─── LCS (Standalone - Logic moved from Backend) ──────────────────────────
+
+    function runLCS() {
+      const s1 = document.getElementById('lcs-s1').value.toUpperCase().trim();
+      const s2 = document.getElementById('lcs-s2').value.toUpperCase().trim();
+      if (!s1 || !s2) { setInfo('<strong>// ERROR</strong><br>Please enter both strings.'); return; }
+
+      setStatus('running', 'Computing locally...');
+      setInfo('<strong>// COMPUTING</strong><br>Processing strings...');
+
+      const m = s1.length;
+      const n = s2.length;
+
+      // Initialize DP table
+      const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+      const steps = [];
+
+      // Fill DP table
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const c1 = s1[i - 1];
+          const c2 = s2[j - 1];
+          if (c1 === c2) {
+            dp[i][j] = dp[i - 1][j - 1] + 1;
+            steps.push({ i, j, value: dp[i][j], match: true, chars: [c1, c2] });
+          } else {
+            dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+            steps.push({ i, j, value: dp[i][j], match: false, chars: [c1, c2] });
+          }
+        }
+      }
+
+      // Reconstruct Path
+      const path = [];
+      let i = m, j = n;
+      const lcsChars = [];
+      while (i > 0 && j > 0) {
+        if (s1[i - 1] === s2[j - 1]) {
+          path.push([i, j]);
+          lcsChars.push(s1[i - 1]);
+          i--; j--;
+        } else if (dp[i - 1][j] > dp[i][j - 1]) {
+          i--;
+        } else {
+          j--;
+        }
+      }
+      path.reverse();
+      lcsChars.reverse();
+      const lcs_string = lcsChars.join('');
+
+      // Prepare UI and Animation
+      dpTable = dp;
+      document.getElementById('recurrence-display').innerHTML =
+        `<span class="cmt">// LCS — s1="${s1}" | s2="${s2}" [Local Mode]</span><br>` +
+        `<span class="kw">if</span> s1[i]==s2[j]: dp[i][j] = dp[i-1][j-1]+<span class="val">1</span><br>` +
+        `<span class="kw">else</span>: dp[i][j] = <span class="kw">max</span>(dp[i-1][j], dp[i][j-1])`;
+
+      buildLCSTable(s1, s2, m, n);
+      animSteps = [];
+      clearLog();
+
+      steps.forEach(st => {
+        animSteps.push({
+          type: 'lcs-cell', i: st.i, j: st.j, val: st.value,
+          match: st.match, s1c: st.chars[0], s2c: st.chars[1]
+        });
+      });
+
+      const seq = path.map(([pi, pj]) => ({ i: pi, j: pj }));
+      animSteps.push({ type: 'lcs-done', result: dp[m][n], seq, dp, m, n, _lcsStr: lcs_string });
+
+      isRunning = true;
+      document.getElementById('btn-run').disabled = true;
+      document.getElementById('btn-step').disabled = false;
+      document.getElementById('btn-pause').disabled = false;
+      setStatus('running', 'Running...');
+      startAnim();
+    }
+
+    function buildLCSTable(s1, s2, m, n) {
+      let html = '<table class="dp"><thead><tr><th></th><th style="color:var(--text3);">ε</th>';
+      for (let j = 0; j < s2.length; j++) html += `<th style="color:var(--amber);">${s2[j]}</th>`;
+      html += '</tr></thead><tbody>';
+      for (let i = 0; i <= m; i++) {
+        html += `<tr><th style="color:${i === 0 ? 'var(--text3)' : 'var(--amber)'};">${i === 0 ? 'ε' : s1[i - 1]}</th>`;
+        for (let j = 0; j <= n; j++) html += `<td id="c-${i}-${j}">0</td>`;
+        html += '</tr>';
+      }
+      html += '</tbody></table>';
+      document.getElementById('table-container').innerHTML = html;
+    }
+
+    // ─── KNAPSACK (Standalone - Logic moved from Backend) ──────────────────────
+
+    function runKnapsack() {
+      const W = parseInt(document.getElementById('ks-cap').value);
+      const wts = document.getElementById('ks-weights').value.split(',').map(x => parseInt(x.trim())).filter(x => !isNaN(x));
+      const vals = document.getElementById('ks-values').value.split(',').map(x => parseInt(x.trim())).filter(x => !isNaN(x));
+
+      if (wts.length === 0 || isNaN(W) || W < 1) {
+        setInfo('<strong>// ERROR</strong><br>Invalid inputs.'); return;
+      }
+
+      setStatus('running', 'Computing locally...');
+      setInfo('<strong>// COMPUTING</strong><br>Processing items...');
+
+      const n = wts.length;
+      const dp = Array.from({ length: n + 1 }, () => Array(W + 1).fill(0));
+      const steps = [];
+
+      for (let i = 1; i <= n; i++) {
+        const wt = wts[i - 1];
+        const val = vals[i - 1];
+        for (let w = 0; w <= W; w++) {
+          if (wt > w) {
+            dp[i][w] = dp[i - 1][w];
+            steps.push({
+              i, w, value: dp[i][w], action: 'skip',
+              item_weight: wt, item_value: val
+            });
+          } else {
+            const exclude = dp[i - 1][w];
+            const include = val + dp[i - 1][w - wt];
+            dp[i][w] = Math.max(exclude, include);
+            steps.push({
+              i, w, value: dp[i][w], action: include > exclude ? 'include' : 'exclude',
+              item_weight: wt, item_value: val,
+              includeVal: include, excludeVal: exclude
+            });
+          }
+        }
+      }
+
+      dpTable = dp;
+      document.getElementById('recurrence-display').innerHTML =
+        `<span class="cmt">// 0/1 Knapsack — ${n} items, W=${W} [Local Mode]</span><br>` +
+        `<span class="kw">if</span> wt[i]>w: dp[i][w]=dp[i-1][w]<br>` +
+        `<span class="kw">else</span>: dp[i][w]=<span class="kw">max</span>(dp[i-1][w], val[i]+dp[i-1][w-wt[i]])`;
+
+      buildKSTable(n, W, wts);
+      animSteps = [];
+      clearLog();
+
+      steps.forEach(st => {
+        animSteps.push({
+          type: 'ks-cell', i: st.i, w: st.w, val: st.value,
+          included: st.action === 'include', wt: st.item_weight, vl: st.item_value
+        });
+      });
+
+      const path = [];
+      let remW = W;
+      for (let i = n; i >= 1; i--) {
+        if (dp[i][remW] !== dp[i - 1][remW]) {
+          path.push({ i, w: remW });
+          remW -= wts[i - 1];
+        }
+      }
+      animSteps.push({ type: 'ks-done', result: dp[n][W], path, n, W });
+
+      isRunning = true;
+      document.getElementById('btn-run').disabled = true;
+      document.getElementById('btn-step').disabled = false;
+      document.getElementById('btn-pause').disabled = false;
+      setStatus('running', 'Running...');
+      startAnim();
+    }
+
+    function buildKSTable(n, W, wts) {
+      const maxCols = Math.min(W, 15);
+      let html = '<table class="dp"><thead><tr><th>Item</th>';
+      for (let w = 0; w <= maxCols; w++) html += `<th style="color:var(--text3);">${w}</th>`;
+      if (W > maxCols) html += `<th style="color:var(--text3);">...</th>`;
+      html += '</tr></thead><tbody>';
+      for (let i = 0; i <= n; i++) {
+        html += `<tr><th style="color:${i === 0 ? 'var(--text3)' : 'var(--purple-light)'};">${i === 0 ? 'Ø' : 'I' + i + '(w' + wts[i - 1] + ')'}</th>`;
+        for (let w = 0; w <= Math.min(W, maxCols); w++) html += `<td id="c-${i}-${w}">0</td>`;
+        if (W > maxCols) html += `<td style="color:var(--text3);">…</td>`;
+        html += '</tr>';
+      }
+      html += '</tbody></table>';
+      document.getElementById('table-container').innerHTML = html;
+    }
+
+    // ─── ANIMATION ───────────────────────────────────────────────────────────────
+
+    function startAnim() {
+      clearInterval(animTimer);
+      animTimer = setInterval(() => {
+        if (isPaused) return;
+        if (stepIndex >= animSteps.length) { finishAnim(); return; }
+        processStep(animSteps[stepIndex++]);
+      }, getDelay());
+    }
+
+    function stepOnce() {
+      if (stepIndex >= animSteps.length) { finishAnim(); return; }
+      processStep(animSteps[stepIndex++]);
+    }
+
+    function togglePause() {
+      isPaused = !isPaused;
+      document.getElementById('btn-pause').textContent = isPaused ? 'Resume' : 'Pause';
+      setStatus(isPaused ? '' : 'running', isPaused ? 'Paused' : 'Running...');
+    }
+
+    function processStep(step) {
+      if (step.type === 'lcs-cell') {
+        const prev = document.querySelector('td.active');
+        if (prev) { prev.classList.remove('active'); prev.classList.add('filled'); }
+        const cell = document.getElementById(`c-${step.i}-${step.j}`);
+        if (cell) {
+          cell.textContent = step.val;
+          cell.classList.add(step.match ? 'match' : 'filled', 'active');
+        }
+        const infoHtml = step.match
+          ? `<strong>// MATCH ✓</strong><br>'<span style="color:var(--amber)">${step.s1c}</span>' == '<span style="color:var(--amber)">${step.s2c}</span>' → dp[${step.i}][${step.j}] = dp[${step.i - 1}][${step.j - 1}] + 1 = <span style="color:var(--teal)">${step.val}</span>`
+          : `<strong>// NO MATCH</strong><br>'<span style="color:var(--coral)">${step.s1c}</span>' ≠ '<span style="color:var(--coral)">${step.s2c}</span>' → dp[${step.i}][${step.j}] = max(...) = <span style="color:var(--teal)">${step.val}</span>`;
+        setInfo(infoHtml);
+        if (step.match || step.val > 0) addLog(`[${step.i},${step.j}] <span class="hl">'${step.s1c}'</span>≡<span class="hl">'${step.s2c}'</span> → <span class="hlg">${step.val}</span>`);
+      }
+      else if (step.type === 'lcs-done') {
+        document.querySelector('td.active')?.classList.remove('active');
+        step.dp && step.seq.forEach(({ i, j }) => { const c = document.getElementById(`c-${i}-${j}`); if (c) c.classList.add('path'); });
+        document.getElementById('result-value').textContent = step.result;
+        document.getElementById('result-sequence').textContent = reconstructLCSStr(step.dp, step.seq);
+        finishAnim();
+      }
+      else if (step.type === 'ks-cell') {
+        const maxCols = 15;
+        if (step.w > maxCols) return;
+        const prev = document.querySelector('td.active');
+        if (prev) { prev.classList.remove('active'); prev.classList.add('filled'); }
+        const cell = document.getElementById(`c-${step.i}-${step.w}`);
+        if (cell) {
+          cell.textContent = step.val;
+          cell.classList.add('active');
+        }
+        const infoHtml = step.included
+          ? `<strong>// INCLUDE item ${step.i}</strong><br>wt=${step.wt}, val=${step.vl} fits in w=${step.w} → dp=${step.val}`
+          : `<strong>// SKIP item ${step.i}</strong><br>wt=${step.wt} > w=${step.w} or not beneficial → dp=${step.val}`;
+        setInfo(infoHtml);
+        if (step.included) addLog(`Item <span class="hl">${step.i}</span> included at w=${step.w} → <span class="hlg">${step.val}</span>`);
+      }
+      else if (step.type === 'ks-done') {
+        document.querySelector('td.active')?.classList.remove('active');
+        const maxCols = 15;
+        step.path.forEach(({ i, w }) => { if (w <= maxCols) { const c = document.getElementById(`c-${i}-${w}`); if (c) c.classList.add('path'); } });
+        document.getElementById('result-value').textContent = step.result;
+        document.getElementById('result-sequence').textContent = `Max value = ${step.result}`;
+        finishAnim();
+      }
+    }
+
+    function reconstructLCSStr(dp, seq) {
+      if (!seq || seq.length === 0) return '';
+      return '';
+    }
+
+    function finishAnim() {
+      clearInterval(animTimer);
+      isRunning = false; isPaused = false;
+      document.getElementById('btn-run').disabled = false;
+      document.getElementById('btn-step').disabled = true;
+      document.getElementById('btn-pause').disabled = true;
+      document.getElementById('btn-pause').textContent = 'Pause';
+      setStatus('done', 'Complete');
+      addLog('─── <span class="hlg">Visualization complete</span> ───');
+      setInfo('<strong>// DONE ✓</strong><br>Algorithm completed. Highlighted cells show the optimal path. Press Reset to try again.');
+    }
+
+    updateSpeedLabel();
+  </script>
+</body>
+
+</html>
